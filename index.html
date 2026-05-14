@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国内高校开放名单 · 预约与参观信息汇总</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:system-ui,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;background:#f0f2f5;color:#1e2a3a;padding:2rem 1rem}
+        .container{max-width:1400px;margin:0 auto;background:white;border-radius:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,0.05);overflow:hidden}
+        .header{background:linear-gradient(135deg,#0f2b3d 0%,#1b4f6e 100%);color:white;padding:2rem 2rem 1.8rem 2rem}
+        .header h1{font-size:1.9rem;font-weight:600;margin-bottom:0.5rem}
+        .header p{font-size:0.95rem;opacity:0.85;margin-bottom:1rem}
+        .alert{background:rgba(255,255,255,0.15);padding:0.8rem 1.2rem;border-radius:12px;font-size:0.85rem;border-left:3px solid #ffd966}
+        .alert strong{color:#ffecb3}
+        .filters{background:#f8fafc;padding:1rem 2rem;border-bottom:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end}
+        .filter-group{display:flex;flex-direction:column;gap:0.3rem}
+        .filter-group label{font-size:0.75rem;font-weight:600;color:#475569}
+        .filter-group select,.filter-group input{padding:0.5rem 1rem;border-radius:40px;border:1px solid #cbd5e1;background:white;font-size:0.85rem;min-width:160px}
+        .reset-btn{background:#e2e8f0;border:none;padding:0.5rem 1.2rem;border-radius:40px;cursor:pointer}
+        .table-wrapper{overflow-x:auto}
+        table{width:100%;border-collapse:collapse;font-size:0.85rem}
+        th{background:#f1f5f9;padding:1rem 0.8rem;text-align:left;border-bottom:2px solid #e2e8f0}
+        td{padding:0.9rem 0.8rem;border-bottom:1px solid #ecf3f9}
+        tr:hover td{background-color:#fafcff}
+        .school-link{text-decoration:none;color:#1b4f6e;font-weight:500}
+        .badge{display:inline-block;background:#eef2ff;color:#1e3a8a;font-size:0.7rem;padding:0.2rem 0.6rem;border-radius:20px}
+        .footnote{background:#faf9fe;padding:1.2rem 2rem;font-size:0.75rem;color:#4b5563;border-top:1px solid #e2e8f0}
+        @media (max-width:700px){.header h1{font-size:1.5rem}.filters{flex-direction:column}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏛️ 国内高校对公众开放名单</h1>
+        <p>免预约 · 预约参观 · 完全开放 · 融合校园</p>
+        <div class="alert"><strong>📌 重要提醒：</strong> 高校开放政策具有时效性，出行前务必通过学校官方渠道核实最新要求。</div>
+    </div>
+    <div class="filters">
+        <div class="filter-group"><label>📍 地区</label><select id="regionFilter"><option value="all">全部</option><option value="华北">华北</option><option value="华东">华东</option><option value="华中">华中</option><option value="华南">华南</option><option value="西南">西南</option><option value="西北">西北</option><option value="融合型">无围墙/融合型</option></select></div>
+        <div class="filter-group"><label>🔓 开放方式</label><select id="typeFilter"><option value="all">全部</option><option value="免预约">免预约</option><option value="预约制">预约制</option><option value="完全开放">完全开放</option><option value="区域融合">区域融合</option><option value="开放日活动">开放日/特定时期</option></select></div>
+        <div class="filter-group"><label>🔍 学校名称</label><input type="text" id="searchInput" placeholder="输入校名"></div>
+        <button class="reset-btn" id="resetBtn">重置筛选</button>
+    </div>
+    <div class="table-wrapper">
+        <table><thead><tr><th>地区</th><th>学校名称</th><th>开放方式</th><th>预约/入校要求</th><th>官网</th></tr></thead><tbody id="tableBody"></tbody></table>
+    </div>
+    <div class="footnote">📌 完全无围墙校园：湖南大学、复旦大学管理学院政立院区、深圳技术大学等。</div>
+</div>
+<script>
+const universities = [
+    {region:"华北",name:"清华大学",openType:"预约制",requirement:"公众号“参观清华”实名预约；每周一不开放",website:"https://www.tsinghua.edu.cn/"},
+    {region:"华北",name:"北京大学",openType:"预约制",requirement:"“参观北大”小程序预约",website:"https://www.pku.edu.cn/"},
+    {region:"华北",name:"北京航空航天大学",openType:"免预约",requirement:"刷身份证进入",website:"https://www.buaa.edu.cn/"},
+    {region:"华北",name:"中国农业大学",openType:"免预约",requirement:"刷身份证进入",website:"https://www.cau.edu.cn/"},
+    {region:"华北",name:"北京外国语大学",openType:"免预约",requirement:"刷身份证进入",website:"https://www.bfsu.edu.cn/"},
+    {region:"华北",name:"北京林业大学",openType:"预约制",requirement:"小程序预约",website:"https://www.bjfu.edu.cn/"},
+    {region:"华北",name:"天津理工大学",openType:"免预约",requirement:"门岗登记",website:"https://www.tjut.edu.cn/"},
+    {region:"华东",name:"上海交通大学",openType:"免预约",requirement:"公众号登记，刷身份证/随申码",website:"https://www.sjtu.edu.cn/"},
+    {region:"华东",name:"同济大学",openType:"免预约",requirement:"刷身份证进入",website:"https://www.tongji.edu.cn/"},
+    {region:"华东",name:"复旦大学",openType:"预约制",requirement:"提前1天“复旦信息办”预约",website:"https://www.fudan.edu.cn/"},
+    {region:"华东",name:"浙江大学",openType:"预约制",requirement:"公众号预约",website:"https://www.zju.edu.cn/"},
+    {region:"华东",name:"南京大学",openType:"预约制",requirement:"周末节假日预约",website:"https://www.nju.edu.cn/"},
+    {region:"华东",name:"南京工业大学",openType:"免预约",requirement:"刷身份证",website:"https://www.njtech.edu.cn/"},
+    {region:"华中",name:"武汉大学",openType:"免预约",requirement:"凭身份证从指定校门入校",website:"https://www.whu.edu.cn/"},
+    {region:"华中",name:"华中科技大学",openType:"免预约",requirement:"刷身份证直入",website:"https://www.hust.edu.cn/"},
+    {region:"华中",name:"湖南大学",openType:"完全开放",requirement:"无围墙，自由进入",website:"https://www.hnu.edu.cn/"},
+    {region:"华南",name:"深圳大学",openType:"预约制",requirement:"小程序预约，每日300名额",website:"https://www.szu.edu.cn/"},
+    {region:"华南",name:"广西大学",openType:"免预约",requirement:"刷身份证",website:"http://www.gxu.edu.cn/"},
+    {region:"西南",name:"重庆大学",openType:"预约制",requirement:"“平安重大”预约",website:"https://www.cqu.edu.cn/"},
+    {region:"西南",name:"云南大学",openType:"预约制",requirement:"“平安云大”小程序",website:"https://www.ynu.edu.cn/"},
+    {region:"西北",name:"西安交通大学",openType:"特定时期开放",requirement:"关注官网公告",website:"https://www.xjtu.edu.cn/"},
+    {region:"融合型",name:"复旦大学管理学院政立院区",openType:"完全开放",requirement:"无门禁，全开放",website:"https://www.fudan.edu.cn/"},
+    {region:"融合型",name:"深圳技术大学",openType:"完全开放",requirement:"空中连廊自由进入",website:"https://www.sztu.edu.cn/"}
+];
+function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    if(data.length===0){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center">暂无符合条件的数据</td></tr>'; return; }
+    data.forEach(s=>{
+        const row = tbody.insertRow();
+        row.innerHTML = `<td>${s.region}</td><td><strong>${s.name}</strong></td><td><span class="badge">${s.openType}</span></td><td>${s.requirement}</td><td><a href="${s.website}" target="_blank" class="school-link">官网</a></td>`;
+    });
+}
+function filter(){
+    const region = document.getElementById('regionFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    let filtered = universities.filter(u=>{
+        if(region!=='all' && u.region!==region) return false;
+        if(type!=='all'){
+            if(type==='免预约' && !u.openType.includes('免预约')) return false;
+            if(type==='预约制' && !u.openType.includes('预约')) return false;
+            if(type==='完全开放' && u.openType!=='完全开放') return false;
+            if(type==='区域融合' && u.openType!=='区域融合') return false;
+            if(type==='开放日活动' && !u.openType.includes('开放日') && u.openType!=='特定时期开放') return false;
+        }
+        if(keyword && !u.name.toLowerCase().includes(keyword)) return false;
+        return true;
+    });
+    renderTable(filtered);
+}
+document.getElementById('regionFilter').addEventListener('change',filter);
+document.getElementById('typeFilter').addEventListener('change',filter);
+document.getElementById('searchInput').addEventListener('input',filter);
+document.getElementById('resetBtn').addEventListener('click',()=>{
+    document.getElementById('regionFilter').value='all';
+    document.getElementById('typeFilter').value='all';
+    document.getElementById('searchInput').value='';
+    filter();
+});
+renderTable(universities);
+</script>
+</body>
+</html>
